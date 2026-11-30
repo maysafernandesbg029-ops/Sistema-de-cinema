@@ -1,0 +1,26 @@
+<%- include('/..cabecalho') %>
+
+<h1>Editar Série</h1>
+<form method="post">
+    <input type="hidden" name="id" value="<%= serie._id %>">
+
+    <label for="nome da série">Nome da série:</label><br>
+    <input type="text" name="nome da série" id="nome" value="<%= serie.nome %>" required><br><br>
+
+    <label for="genero">Gênero:</label><br>
+    <select>
+            <option value="">Selecione...</option>
+            <option value="Romance">Romance</option>
+            <option value="Ação">Ação</option>
+            <option value="Comédia">Comédia</option>
+            <option value="Ficção">Ficção</option>
+        </select>
+        <br>
+
+    <label for="temporadas">Temporadas:</label><br>
+    <input type="number" name="temporadas" id="temporadas" min="1" value="<%= serie.temporadas %>" required><br><br>
+
+    <button type="submit">Adicionar</button>
+</form>
+
+<%- include('../rodape') %>

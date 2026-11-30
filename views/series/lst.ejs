@@ -1,0 +1,33 @@
+<%- include('../cabecalho')%>
+
+    <div>
+        <h1>Lista de séries</h1>
+        <a href="serie/add">+ Nova série</a><br><br>
+
+        <table border="1">
+        <thead>
+        <tr>
+            <th>nome</th>
+            <th>Gênero</th>
+            <th>Temporadas</th>
+        </tr>
+    </thead>
+    <tbody>
+       <% series.forEach(serie=> { %>
+            <tr>
+                <td><%= serie.nome %></td>
+                <td><%= serie.genero %></td>
+                <td><%= serie.temporadas %></td>   
+                </td>
+            </tr>
+        <% }) %>
+    </tbody>
+</table>
+
+<%- include('../rodape') %>
+
+        </table>
+    </div>
+</body>
+
+</html>

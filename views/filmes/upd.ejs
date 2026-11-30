@@ -1,0 +1,29 @@
+<%- include('/cabecalho') %>
+
+<h1>Editar Filme</h1>
+<form method="post">
+    <input type="hidden" name="id" value="<%= filme._id %>">
+
+    <label for="nome">Nome do filme:</label><br>
+    <input type="text" name="nome" id="nome" value="<%= filme.nome %>" required><br><br>
+
+    <label for="genero">Gênero:</label><br>
+        <select>
+            <option value="">Selecione...</option>
+            <option value="Romance">Romance</option>
+            <option value="Ação">Ação</option>
+            <option value="Comédia">Comédia</option>
+            <option value="Ficção">Ficção</option>
+        </select>
+        <br>
+    <label for="ano">Ano de lançamento:</label><br>
+    <input type="number" name="ano" id="ano" value="<%= filme.ano %>" required><br><br>
+
+    <label for="tempo">Tempo:</label><br>
+    <input type="number" name="tempo" id="tempo" value="<%= filme.tempo %>" required><br><br>
+    
+    <button type="submit">Atualizar</button>
+</form>
+
+<%- include('../rodape.ejs') %>
+

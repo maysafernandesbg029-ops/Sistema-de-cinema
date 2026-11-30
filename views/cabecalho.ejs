@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineTeca - Sistema de Gerenciamento</title>
+    <style>
+        :root {
+            --bg-dark: #0f1014;
+            --bg-panel: #1a1c23;
+            --bg-input: #252832;
+            --primary: #e50914;
+            --primary-hover: #b80710;
+            --secondary: #3b82f6;
+            --secondary-hover: #2563eb;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2e323e;
+            --radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        input[type="radio"].tab-control {
+            display: none;
+        }
+
+        .nav-label {
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-label:hover {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .crud-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #tab-filmes:checked ~ .sidebar .label-filmes,
+        #tab-series:checked ~ .sidebar .label-series {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        #tab-filmes:checked ~ .main-content #section-filmes,
+        #tab-series:checked ~ .main-content #section-series {
+            display: block;
+        }
+
+        .card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: border-color 0.3s ease;
+        }
+
+        /* Destaque visual quando o formulário está em modo UPDATE */
+        .card.editing-mode {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+        }
+
+        .card.editing-mode .card-title {
+            border-left-color: var(--secondary);
+            color: #93c5fd;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--primary);
+            padding-left: 0.75rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-group input,
+        .form-group select {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.65rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-update {
+            background-color: var(--secondary);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-update:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .btn-cancel {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            display: none;
+        }
+
+        .btn-cancel:hover {
+            color: var(--text-main);
+            border-color: var(--text-muted);
+        }
+
+        .btn-edit {
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Alinhamento perfeito dentro do cabeçalho Ações */
+        .th-acoes-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .btn-search {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.35rem 0.75rem;
+            font-size: 0.78rem;
+            text-transform: none;
+            letter-spacing: normal;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            background-color: var(--bg-input);
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                padding: 1rem;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .nav-menu { flex-direction: row; }
+            .main-content { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <input type="radio" name="nav-tabs" id="tab-filmes" class="tab-control" checked>
+    <input type="radio" name="nav-tabs" id="tab-series" class="tab-control">
+
+    <aside class="sidebar">
+        <div class="logo">🎬 Cine<span>CRUD</span></div>
+        <nav class="nav-menu">
+            <label for="tab-filmes" class="nav-label label-filmes">🎥 Filmes</label>
+            <label for="tab-series" class="nav-label label-series">📺 Séries</label>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        
+        <!-- SEÇÃO FILMES -->
+        <section id="section-filmes" class="crud-section">
+            <header>
+                <h1>Gerenciamento de Filmes</h1>
+                <p>Cadastre, visualize, edite ou remova filmes do catálogo.</p>
+            </header>
+
+            <div class="card" id="card-form-filme">
+                <h2 class="card-title" id="titulo-form-filme">Cadastrar Novo Filme</h2>
+                <form class="form-grid" id="form-filme">
+                    <input type="hidden" id="filme-index" value="-1">
+                    
+                    <div class="form-group">
+                        <label for="filme-nome">Nome do Filme</label>
+                        <input type="text" id="filme-nome" placeholder="Ex: Interestelar" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filme-genero">Gênero</label>
+                        <select id="filme-genero" required>
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="Ação">Ação</option>
+                            <option value="Comédia">Comédia</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Ficção Científica">Ficção Científica</option>
+                            <option value="Terror">Terror</option>
+                            <option value="Suspense">Suspense</option>
+                            <option value="Animação">Animação</option>
+                            <option value="Aventura">Aventura</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Policial/Crime">Policial/Crime</option>
+                            <option value="Documentário">Documentário</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filme-ano">Ano de Lançamento</label>
+                        <input type="number" id="filme-ano" min="1888" max="2030" placeholder="Ex: 2014" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="filme-tempo">Duração (minutos)</label>
+                        <input type="number" id="filme-tempo" min="1" placeholder="Ex: 169" required>
+                    </div>
+
+                    <div class="form-group form-actions">
+                        <button type="submit" class="btn btn-primary" id="btn-salvar-filme">+ Salvar Filme</button>
+                        <button type="button" class="btn btn-cancel" id="btn-cancelar-filme" onclick="cancelarEdicaoFilme()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Filmes Cadastrados</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Gênero</th>
+                                <th>Ano</th>
+                                <th>Duração</th>
+                                <th>
+                                    <div class="th-acoes-wrapper">
+                                        <span>Ações</span>
+                                        <button type="button" class="btn btn-search" onclick="pesquisarFilme()">🔍 Pesquisar</button>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-filmes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO SÉRIES -->
+        <section id="section-series" class="crud-section">
+            <header>
+                <h1>Gerenciamento de Séries</h1>
+                <p>Cadastre, visualize, edite ou remova séries do catálogo.</p>
+            </header>
+
+            <div class="card" id="card-form-serie">
+                <h2 class="card-title" id="titulo-form-serie">Cadastrar Nova Série</h2>
+                <form class="form-grid" id="form-serie">
+                    <input type="hidden" id="serie-index" value="-1">
+
+                    <div class="form-group">
+                        <label for="serie-nome">Nome da Série</label>
+                        <input type="text" id="serie-nome" placeholder="Ex: Breaking Bad" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serie-genero">Gênero</label>
+                        <select id="serie-genero" required>
+                            <option value="" disabled selected>Selecione...</option>
+                            <option value="Ação">Ação</option>
+                            <option value="Comédia">Comédia</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Ficção Científica">Ficção Científica</option>
+                            <option value="Suspense">Suspense</option>
+                            <option value="Animação">Animação</option>
+                            <option value="Aventura">Aventura</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Terror">Terror</option>
+                            <option value="Policial/Crime">Policial/Crime</option>
+                            <option value="Documentário">Documentário</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serie-temporadas">Temporadas</label>
+                        <input type="text" id="serie-temporadas" placeholder="Ex: 5 Temporadas" required>
+                    </div>
+
+                    <div class="form-group form-actions">
+                        <button type="submit" class="btn btn-primary" id="btn-salvar-serie">+ Salvar Série</button>
+                        <button type="button" class="btn btn-cancel" id="btn-cancelar-serie" onclick="cancelarEdicaoSerie()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Séries Cadastradas</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Gênero</th>
+                                <th>Temporadas</th>
+                                <th>
+                                    <div class="th-acoes-wrapper">
+                                        <span>Ações</span>
+                                        <button type="button" class="btn btn-search" onclick="pesquisarSerie()">🔍 Pesquisar</button>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-series"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // CRUD DE FILMES (CREATE, READ, UPDATE, DELETE)
+        // ==========================================
+        let filmes = JSON.parse(localStorage.getItem('cine_filmes')) || [];
+        const formFilme = document.getElementById('form-filme');
+        const tbodyFilmes = document.getElementById('tbody-filmes');
+
+        function renderizarFilmes() {
+            tbodyFilmes.innerHTML = '';
+            if (filmes.length === 0) {
+                tbodyFilmes.innerHTML = '<tr><td colspan="5" class="empty-msg">Nenhum filme cadastrado ainda.</td></tr>';
+                return;
+            }
+            filmes.forEach((filme, index) => {
+                tbodyFilmes.innerHTML += `
+                    <tr>
+                        <td><strong>${filme.nome}</strong></td>
+                        <td><span class="badge">${filme.genero}</span></td>
+                        <td>${filme.ano}</td>
+                        <td>${filme.tempo} min</td>
+                        <td class="actions">
+                            <button type="button" class="btn btn-edit" onclick="editarFilme(${index})">Editar</button>
+                            <button type="button" class="btn btn-delete" onclick="excluirFilme(${index})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Verifica se o filme está na lista sem alterar a exibição da tabela
+        function pesquisarFilme() {
+            const termo = prompt('Digite o nome do filme que deseja verificar:');
+            if (!termo || !termo.trim()) return;
+
+            const encontrado = filmes.some(
+                (f) => f.nome.trim().toLowerCase() === termo.trim().toLowerCase()
+            );
+
+            if (encontrado) {
+                alert(`✅ O filme "${termo.trim()}" ESTÁ na sua lista!`);
+            } else {
+                alert(`❌ O filme "${termo.trim()}" NÃO está na sua lista.`);
+            }
+        }
+
+        // CREATE & UPDATE
+        formFilme.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const index = Number(document.getElementById('filme-index').value);
+            const filmeObj = {
+                nome: document.getElementById('filme-nome').value,
+                genero: document.getElementById('filme-genero').value,
+                ano: Number(document.getElementById('filme-ano').value),
+                tempo: Number(document.getElementById('filme-tempo').value)
+            };
+
+            if (index === -1) {
+                filmes.push(filmeObj);
+            } else {
+                filmes[index] = filmeObj;
+            }
+
+            localStorage.setItem('cine_filmes', JSON.stringify(filmes));
+            cancelarEdicaoFilme();
+            renderizarFilmes();
+        });
+
+        // Prepara o formulário para UPDATE
+        function editarFilme(index) {
+            const f = filmes[index];
+            document.getElementById('filme-index').value = index;
+            document.getElementById('filme-nome').value = f.nome;
+            document.getElementById('filme-genero').value = f.genero;
+            document.getElementById('filme-ano').value = f.ano;
+            document.getElementById('filme-tempo').value = f.tempo;
+
+            const btnSalvar = document.getElementById('btn-salvar-filme');
+            document.getElementById('card-form-filme').classList.add('editing-mode');
+            document.getElementById('titulo-form-filme').textContent = `Editando Filme: ${f.nome}`;
+            btnSalvar.textContent = 'Salvar Alterações';
+            btnSalvar.classList.replace('btn-primary', 'btn-update');
+            document.getElementById('btn-cancelar-filme').style.display = 'inline-block';
+
+            document.getElementById('card-form-filme').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('filme-nome').focus();
+        }
+
+        // Sai do modo UPDATE
+        function cancelarEdicaoFilme() {
+            formFilme.reset();
+            document.getElementById('filme-index').value = -1;
+            const btnSalvar = document.getElementById('btn-salvar-filme');
+            document.getElementById('card-form-filme').classList.remove('editing-mode');
+            document.getElementById('titulo-form-filme').textContent = 'Cadastrar Novo Filme';
+            btnSalvar.textContent = '+ Salvar Filme';
+            btnSalvar.classList.replace('btn-update', 'btn-primary');
+            document.getElementById('btn-cancelar-filme').style.display = 'none';
+        }
+
+        function excluirFilme(index) {
+            if (Number(document.getElementById('filme-index').value) === index) {
+                cancelarEdicaoFilme();
+            }
+            filmes.splice(index, 1);
+            localStorage.setItem('cine_filmes', JSON.stringify(filmes));
+            renderizarFilmes();
+        }
+
+        // ==========================================
+        // CRUD DE SÉRIES (CREATE, READ, UPDATE, DELETE)
+        // ==========================================
+        let series = JSON.parse(localStorage.getItem('cine_series')) || [];
+        const formSerie = document.getElementById('form-serie');
+        const tbodySeries = document.getElementById('tbody-series');
+
+        function renderizarSeries() {
+            tbodySeries.innerHTML = '';
+            if (series.length === 0) {
+                tbodySeries.innerHTML = '<tr><td colspan="4" class="empty-msg">Nenhuma série cadastrada ainda.</td></tr>';
+                return;
+            }
+            series.forEach((serie, index) => {
+                tbodySeries.innerHTML += `
+                    <tr>
+                        <td><strong>${serie.nome}</strong></td>
+                        <td><span class="badge">${serie.genero}</span></td>
+                        <td>${serie.temporadas}</td>
+                        <td class="actions">
+                            <button type="button" class="btn btn-edit" onclick="editarSerie(${index})">Editar</button>
+                            <button type="button" class="btn btn-delete" onclick="excluirSerie(${index})">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Verifica se a série está na lista sem alterar a exibição da tabela
+        function pesquisarSerie() {
+            const termo = prompt('Digite o nome da série que deseja verificar:');
+            if (!termo || !termo.trim()) return;
+
+            const encontrada = series.some(
+                (s) => s.nome.trim().toLowerCase() === termo.trim().toLowerCase()
+            );
+
+            if (encontrada) {
+                alert(`✅ A série "${termo.trim()}" ESTÁ na sua lista!`);
+            } else {
+                alert(`❌ A série "${termo.trim()}" NÃO está na sua lista.`);
+            }
+        }
+
+        // CREATE & UPDATE
+        formSerie.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const index = Number(document.getElementById('serie-index').value);
+            const serieObj = {
+                nome: document.getElementById('serie-nome').value,
+                genero: document.getElementById('serie-genero').value,
+                temporadas: document.getElementById('serie-temporadas').value
+            };
+
+            if (index === -1) {
+                series.push(serieObj);
+            } else {
+                series[index] = serieObj;
+            }
+
+            localStorage.setItem('cine_series', JSON.stringify(series));
+            cancelarEdicaoSerie();
+            renderizarSeries();
+        });
+
+        // Prepara o formulário para UPDATE
+        function editarSerie(index) {
+            const s = series[index];
+            document.getElementById('serie-index').value = index;
+            document.getElementById('serie-nome').value = s.nome;
+            document.getElementById('serie-genero').value = s.genero;
+            document.getElementById('serie-temporadas').value = s.temporadas;
+
+            const btnSalvar = document.getElementById('btn-salvar-serie');
+            document.getElementById('card-form-serie').classList.add('editing-mode');
+            document.getElementById('titulo-form-serie').textContent = `Editando Série: ${s.nome}`;
+            btnSalvar.textContent = 'Salvar Alterações';
+            btnSalvar.classList.replace('btn-primary', 'btn-update');
+            document.getElementById('btn-cancelar-serie').style.display = 'inline-block';
+
+            document.getElementById('card-form-serie').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('serie-nome').focus();
+        }
+
+        // Sai do modo UPDATE
+        function cancelarEdicaoSerie() {
+            formSerie.reset();
+            document.getElementById('serie-index').value = -1;
+            const btnSalvar = document.getElementById('btn-salvar-serie');
+            document.getElementById('card-form-serie').classList.remove('editing-mode');
+            document.getElementById('titulo-form-serie').textContent = 'Cadastrar Nova Série';
+            btnSalvar.textContent = '+ Salvar Série';
+            btnSalvar.classList.replace('btn-update', 'btn-primary');
+            document.getElementById('btn-cancelar-serie').style.display = 'none';
+        }
+
+        function excluirSerie(index) {
+            if (Number(document.getElementById('serie-index').value) === index) {
+                cancelarEdicaoSerie();
+            }
+            series.splice(index, 1);
+            localStorage.setItem('cine_series', JSON.stringify(series));
+            renderizarSeries();
+        }
+
+        // Inicializa as tabelas
+        renderizarFilmes();
+        renderizarSeries();
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<%- include('../cabecalho')%>
+    <div>
+        <h2>Lista de filmes</h2>
+        <a href="filme/add">+ Novo filme</a>
+
+        <table border = "1">
+            <tr>
+                <td><h3>Nome</h3></td>
+                <td><h3>gênero</h3></td>
+                <td><h3>ano de lançamento</h3></td>
+                <td><h3>tempo</h3></td>
+            </tr>
+            
+            <% filmes.forEach((filme) => { %>
+             <tr>
+                <td><%= filme.nome %></td>
+                <td><%= filme.genero %></td>
+                <td><%= filme.ano %></td>
+                <td><%= filme.tempo %></td>
+            </tr>
+        <% }) %>
+        </table>
+    </div>
+    <form action="/filme" method="GET">
+    <input type="text" name="pesquisa" placeholder="Pesquisar filme..." value="<%= typeof pesquisa !== 'undefined' ? pesquisa : '' %>">
+    <button type="submit">Pesquisar</button>
+    <a href="/filme">Limpar</a>
+</form>
+</body>
+</html>

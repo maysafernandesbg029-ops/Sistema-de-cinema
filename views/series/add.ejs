@@ -1,0 +1,31 @@
+<%- include('../cabecalho')%>
+
+<div>
+    <tr><a href="/series"> ← Voltar </a></tr> 
+    <h1>Nova série</h1>
+
+    <form method="post">
+    <label for="nome">Nome da série:</label><br>
+    <input type="text" name="nome" id="nome" required><br><br>
+
+    <label for="genero">Gênero:</label><br>
+    <select name="genero" id="genero" required>
+            <option value="">Selecione...</option>
+            <option value="Romance">Romance</option>
+            <option value="Ação">Ação</option>
+            <option value="Comédia">Comédia</option>
+            <option value="Ficção">Ficção</option>
+        </select>
+        <br>
+
+    <label for="temporadas">Temporadas:</label><br>
+    <input type="number" name="temporadas" id="temporadas" min="1" required><br><br>
+
+    <button type="submit">Adicionar</button>
+    <button type="reset">Cancelar</button>
+
+    </form>
+    <%- include('../rodape') %>
+</div>
+</body>
+</html>
